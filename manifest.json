@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "download_url": "https://raw.githubusercontent.com/bguelsen-hue/bt30-baustellenhilfe-updates/5464dd9469146d3379fc6f0ec6dbf636714df3cb/BT30_Baustellenhilfe_Offline.html",
+  "version": "1.5.0",
+  "download_url": "https://raw.githubusercontent.com/bguelsen-hue/bt30-baustellenhilfe-updates/5c1dc0d844de4b49c9f398f2cf73f0103b6b7c98/BT30_Baustellenhilfe_Offline.html",
   "file_name": "BT30_Baustellenhilfe_Offline.html",
-  "release_notes": "Version 1.4.0: manuelle Updateprüfung auf der Info-Seite."
+  "release_notes": "Version 1.5.0: Ergänzt die Antwort zu mehreren Bohrlöchern und eine antippbare Beispielfrage."
 }
