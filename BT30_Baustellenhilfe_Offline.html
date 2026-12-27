@@ -1170,7 +1170,7 @@
         updateDownload.hidden = true;
         updateStatus.textContent = "Suche nach einer neueren Version …";
         try {
-          const response = await fetch(updateManifestUrl, { cache: "no-store", mode: "cors" });
+          const response = await fetch(`${updateManifestUrl}?_=${Date.now()}`, { cache: "no-store", mode: "cors" });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const manifest = await response.json();
           const comparison = compareVersions(manifest.version, appVersion);
@@ -1180,7 +1180,7 @@
             return;
           }
           const downloadUrl = new URL(manifest.download_url);
-          if (downloadUrl.protocol !== "https:" || downloadUrl.hostname !== "raw.githubusercontent.com" || !downloadUrl.pathname.startsWith("/bguelsen-hue/bt30-baustellenhilfe-updates/main/")) {
+          if (downloadUrl.protocol !== "https:" || downloadUrl.hostname !== "raw.githubusercontent.com" || !/^\/bguelsen-hue\/bt30-baustellenhilfe-updates\/(?:main|[a-f0-9]{40})\/BT30_Baustellenhilfe_Offline\.html$/i.test(downloadUrl.pathname)) {
             throw new Error("Downloadquelle ungültig");
           }
           updateDownload.href = downloadUrl.href;
