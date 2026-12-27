@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17375e">
+  <meta name="description" content="Offline nutzbare BT-30-Baustellenhilfe für sachkundige und verfahrensbezogen eingewiesene Personen.">
+  <title>BT 30 Baustellenhilfe – Offline</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #17375e;
+      --teal: #087f83;
+      --red: #a3262d;
+      --amber: #f1c66e;
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --ink: #172538;
+      --muted: #536273;
+      --line: #d9e0e6;
+      --soft-teal: #e5f2f1;
+      --soft-amber: #fff4d8;
+      --soft-red: #fff0ef;
+      --nav-surface: #ffffff;
+      --focus: #005fcc;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) {
+        color-scheme: dark;
+        --bg: #111923;
+        --surface: #1b2734;
+        --ink: #f1f5f8;
+        --muted: #c1ccd6;
+        --line: #364555;
+        --soft-teal: #193c3d;
+        --soft-amber: #47391b;
+        --soft-red: #47292b;
+        --nav-surface: #18232f;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111923;
+      --surface: #1b2734;
+      --ink: #f1f5f8;
+      --muted: #c1ccd6;
+      --line: #364555;
+      --soft-teal: #193c3d;
+      --soft-amber: #47391b;
+      --soft-red: #47292b;
+      --nav-surface: #18232f;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --ink: #172538;
+      --muted: #536273;
+      --line: #d9e0e6;
+      --soft-teal: #e5f2f1;
+      --soft-amber: #fff4d8;
+      --soft-red: #fff0ef;
+      --nav-surface: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button, a, input { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible + span {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 58px;
+      padding: 9px 16px;
+      padding-top: max(9px, env(safe-area-inset-top));
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .brand { min-width: 0; }
+    .brand strong { display: block; font-size: 15px; line-height: 1.2; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .header-home {
+      flex: 0 0 auto;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .header-home:active { opacity: .8; }
+    .offline-state {
+      margin-left: auto;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    main {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-size: clamp(27px, 7vw, 34px); line-height: 1.12; }
+    h2 { margin-bottom: 10px; color: var(--navy); font-size: 19px; line-height: 1.3; }
+    :root[data-theme="dark"] h2 { color: #d9e8fa; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) h2 { color: #d9e8fa; }
+    }
+    h3 { margin: 13px 0 6px; font-size: 16px; line-height: 1.35; }
+    p { margin-bottom: 10px; }
+    .lead { margin-bottom: 17px; color: var(--muted); font-size: 16px; }
+    .card {
+      margin: 12px 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .card p:last-child, .card ul:last-child, .card ol:last-child { margin-bottom: 0; }
+    .card.ok { border-left: 4px solid var(--teal); }
+    .card.stop { border-left: 4px solid var(--red); }
+    .notice {
+      margin: 12px 0;
+      padding: 14px;
+      border: 1px solid #d5a843;
+      border-radius: 12px;
+      background: var(--soft-amber);
+      color: var(--ink);
+      font-weight: 650;
+    }
+    .notice.stop-notice { border-color: #d48787; background: var(--soft-red); }
+    ul, ol { padding-left: 22px; }
+    li { margin: 7px 0; }
+    .small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .pill {
+      display: inline-block;
+      margin: 0 0 9px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--soft-teal);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .actions { display: grid; gap: 9px; margin: 14px 0; }
+    .button, .link-button {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid var(--navy);
+      border-radius: 11px;
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .button.secondary, .link-button.secondary {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .button.teal { border-color: var(--teal); background: var(--teal); }
+    .button.danger { border-color: var(--red); background: var(--red); }
+    .button:active, .link-button:active { opacity: .82; }
+
+    @media (max-width: 420px) {
+      .app-header { gap: 8px; padding-right: 12px; padding-left: 12px; }
+      .mark { flex-basis: 36px; height: 36px; }
+      .brand strong { font-size: 14px; }
+      .brand small { font-size: 10px; }
+      .header-home { min-height: 42px; padding: 7px 9px; font-size: 12px; }
+      main { padding: 14px 12px calc(86px + env(safe-area-inset-bottom)); }
+      h1 { font-size: clamp(25px, 8vw, 31px); }
+      .card { padding: 14px; border-radius: 12px; }
+      .notice { padding: 12px; }
+      .actions { gap: 8px; margin: 12px 0; }
+      .button, .link-button {
+        min-width: 0;
+        min-height: 50px;
+        padding: 12px;
+        font-size: 15px;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+      .question-form { gap: 8px; }
+      .question-form input { min-height: 50px; }
+    }
+
+    @media (max-width: 360px) {
+      main { padding-right: 10px; padding-left: 10px; }
+      .app-header { gap: 7px; }
+      .header-home { padding: 7px 8px; font-size: 11px; }
+      .brand strong { font-size: 13px; }
+      .card { padding: 12px; }
+      .button, .link-button { padding: 11px 10px; font-size: 14px; }
+    }
+
+    details {
+      margin: 10px 0;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+    summary {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    details > :not(summary) { padding-bottom: 10px; }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-height: 52px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .check-row:last-of-type { border-bottom: 0; }
+    .check-row input {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      margin: 1px 0 0;
+      accent-color: var(--teal);
+    }
+    .check-row span { flex: 1; }
+    .check-group { margin: 14px 0 18px; }
+    .check-group h3 {
+      margin: 0 0 4px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--line);
+      color: var(--navy);
+      font-size: 15px;
+    }
+    :root[data-theme="dark"] .check-group h3 { color: #d9e8fa; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) .check-group h3 { color: #d9e8fa; }
+    }
+    .check-guidance {
+      margin: 14px 0;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+    }
+    .check-guidance p { margin: 6px 0 0; }
+    .progress-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: var(--line);
+    }
+    .progress-fill { height: 100%; width: 0; background: var(--teal); }
+    .status-message {
+      margin: 11px 0;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .question-form { display: grid; gap: 9px; margin: 12px 0; }
+    .question-form input {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .question-result { scroll-margin-top: 76px; }
+    .procedure-hit { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .procedure-hit strong { display: block; margin-bottom: 4px; color: var(--ink); }
+    .source-link {
+      display: block;
+      margin: 8px 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    :root[data-theme="dark"] .source-link { color: #b7d4fa; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) .source-link { color: #b7d4fa; }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 7px 5px max(7px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: var(--nav-surface);
+    }
+    .tab {
+      min-width: 0;
+      min-height: 48px;
+      padding: 6px 2px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab[aria-current="page"] { background: var(--soft-teal); color: var(--teal); }
+    .tab:active { opacity: .8; }
+    @media (max-width: 420px) {
+      .bottom-nav { gap: 1px; padding-right: 3px; padding-left: 3px; }
+      .tab { min-height: 48px; padding: 6px 1px; font-size: 10px; line-height: 1.1; }
+    }
+    @media (max-width: 360px) {
+      .tab { font-size: 9px; }
+    }
+    footer {
+      margin-top: 18px;
+      padding: 12px 0 4px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Quiet visual polish: clear hierarchy, stronger touch targets, no external assets. */
+    :root { --soft-shadow: 0 5px 18px rgba(23, 55, 94, .075); }
+    :root[data-theme="dark"] { --soft-shadow: 0 6px 22px rgba(0, 0, 0, .22); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) { --soft-shadow: 0 6px 22px rgba(0, 0, 0, .22); }
+    }
+    .app-header {
+      position: sticky;
+      background: linear-gradient(108deg, #142f4f 0%, #1d4668 100%);
+      color: #fff;
+      border-bottom: 0;
+      box-shadow: 0 3px 16px rgba(14, 35, 57, .16);
+    }
+    .app-header::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #55c6b0 22%, #55c6b0 78%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+    .mark {
+      background: #fff;
+      color: var(--navy);
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
+    }
+    .brand small { color: #d5e0eb; }
+    .header-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-color: rgba(255,255,255,.38);
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      border-radius: 12px;
+      white-space: nowrap;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .header-home[hidden] { display: none; }
+    .header-home svg { width: 16px; height: 16px; flex: 0 0 16px; }
+    .header-home:active { background: rgba(255,255,255,.2); transform: scale(.98); }
+    main { padding-top: 23px; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 9px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft-teal);
+      font-size: 11px;
+      letter-spacing: .055em;
+    }
+    h1 { letter-spacing: -.035em; }
+    .page:not(#page-start) > h1 { margin-bottom: 14px; }
+    .page:not(#page-start) > h1::after {
+      display: block;
+      width: 38px;
+      height: 4px;
+      margin-top: 11px;
+      border-radius: 99px;
+      background: var(--teal);
+      content: "";
+    }
+    .card, details, .source-link { box-shadow: var(--soft-shadow); }
+    .card { border-radius: 16px; }
+    .notice { border-radius: 14px; }
+    .button, .link-button {
+      border-radius: 13px;
+      box-shadow: 0 2px 6px rgba(23,55,94,.08);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .button.teal { background: linear-gradient(135deg, #087f83, #0b9690); }
+    .question-form input { border-radius: 13px; box-shadow: inset 0 1px 2px rgba(23,55,94,.04); }
+    details { border-radius: 14px; }
+    .check-group {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg);
+    }
+    .check-group h3 { padding-bottom: 8px; }
+    .check-guidance { border-color: #e0bd6b; background: var(--soft-amber); }
+    .bottom-nav {
+      right: 0;
+      bottom: calc(9px + env(safe-area-inset-bottom));
+      left: 0;
+      width: min(640px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--nav-surface);
+      box-shadow: 0 8px 28px rgba(16,38,61,.16);
+    }
+    .tab { min-height: 48px; border-radius: 12px; font-size: 11px; }
+    .tab[aria-current="page"] { font-weight: 800; }
+    #page-start .home-intro {
+      position: relative;
+      isolation: isolate;
+      margin: 0 0 15px;
+      padding: 18px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #17375e 0%, #214f72 100%);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(23,55,94,.17);
+    }
+    #page-start .home-intro::after {
+      position: absolute;
+      z-index: 0;
+      top: -55px;
+      right: -36px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(115,214,197,.22) 0%, rgba(115,214,197,0) 70%);
+      content: "";
+      pointer-events: none;
+    }
+    #page-start .home-intro > * { position: relative; z-index: 1; }
+    #page-start .home-intro .eyebrow {
+      margin-bottom: 11px;
+      background: rgba(255,255,255,.12);
+      color: #c1eee6;
+    }
+    #page-start .home-intro h1 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(29px, 7vw, 36px);
+    }
+    #page-start .home-intro h1::after {
+      display: block;
+      width: 42px;
+      height: 4px;
+      margin-top: 12px;
+      border-radius: 99px;
+      background: #70d4c2;
+      content: "";
+    }
+    #page-start .actions { gap: 10px; margin: 0 0 15px; }
+    #page-start .actions .button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 54px;
+      padding: 13px 15px;
+      border-radius: 14px;
+    }
+    #page-start .actions .button::after {
+      flex: 0 0 auto;
+      color: currentColor;
+      content: "›";
+      font-size: 23px;
+      font-weight: 500;
+      line-height: 1;
+      opacity: .75;
+    }
+    #page-start .actions .button.secondary { border-left: 4px solid var(--navy); }
+    #page-start .actions .button.teal { border-color: var(--teal); }
+    #page-start .notice.stop-notice { margin-top: 13px; }
+    @media (hover: hover) {
+      .button:hover, .link-button:hover { transform: translateY(-1px); box-shadow: 0 5px 13px rgba(23,55,94,.13); }
+      .tab:hover { background: var(--bg); }
+    }
+    @media (max-width: 420px) {
+      main { padding-top: 16px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+      .bottom-nav { width: calc(100% - 16px); bottom: calc(7px + env(safe-area-inset-bottom)); }
+      #page-start .home-intro { padding: 16px; border-radius: 16px; }
+      #page-start .actions .button { min-height: 52px; }
+      .check-group { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+      <div class="mark" aria-hidden="true">BT</div>
+      <div class="brand">
+        <strong>BT 30 Baustellenhilfe</strong>
+        <small>Offline-Datei · Version 1.4.0</small>
+      </div>
+      <button class="header-home" id="header-home" type="button" aria-label="Zur Startseite" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg>
+        <span>Startseite</span>
+      </button>
+  </header>
+
+  <main>
+    <section class="page active" id="page-start" aria-labelledby="title-start">
+      <div class="home-intro">
+        <p class="eyebrow">BT 30 · Baustellenhilfe für Sachkundige nach TRGS 519</p>
+        <h1 id="title-start">Schnell nachschlagen</h1>
+      </div>
+      <div class="actions" aria-label="Direkteinstieg">
+        <button class="button teal" type="button" data-go="fragen">Frage stellen</button>
+        <button class="button secondary" type="button" data-go="bt30">BT-30-Verfahren ansehen</button>
+        <button class="button secondary" type="button" data-go="check">Baustellen-Check öffnen</button>
+      </div>
+      <div class="notice stop-notice"><strong>Unsicher?</strong> Arbeit unterbrechen und die sachkundige verantwortliche Person fragen. Keine Arbeitsfreigabe.</div>
+      <article class="card">
+        <h2>Sachgemäße Verwendung</h2>
+        <p>Diese Datei ist eine ergänzende Kurzhilfe für sachkundige und verfahrensbezogen eingewiesene Personen. Sie ersetzt weder die Gefährdungsbeurteilung noch Arbeitsplan, Betriebsanweisung, Unterweisung oder das vollständige DGUV-Verfahren. Sie erteilt keine Arbeitsfreigabe.</p>
+      </article>
+    </section>
+
+    <section class="page" id="page-bt30" aria-labelledby="title-bt30" hidden>
+      <p class="eyebrow">BT-30-Bereich</p>
+      <h1 id="title-bt30">Passt das Verfahren?</h1>
+      <p class="lead">Kurzübersicht nach der DGUV-Verfahrensbeschreibung. Für die konkrete Baustelle zählt die vollständige Anweisung.</p>
+      <article class="card ok">
+        <h2>Im Verfahren beschrieben</h2>
+        <span class="pill">Bohrlöcher bis 32 mm</span>
+        <p>Wände und Decken mit asbesthaltiger Bekleidung, Putzen, Spachtelmassen, Fliesenklebern (PSF) oder vergleichbaren bauchemischen Produkten.</p>
+        <p>Geeignet sind die im Verfahren genannten Untergründe: mineralischer Untergrund (Mauerwerk oder Beton), asbestfreie Leichtbauplatten sowie asbestfreie Fliesen auf asbesthaltigem PSF auf mineralischem Untergrund oder asbestfreien Leichtbauplatten.</p>
+      </article>
+      <article class="card stop">
+        <h2>Nicht geeignet</h2>
+        <ul>
+          <li>Asbesthaltige Leichtbauplatten, zum Beispiel Promabest</li>
+          <li>Bauteile aus Asbestzement</li>
+          <li>Durchbohren von Wänden oder Decken</li>
+          <li>Andere Tätigkeiten oder Abweichungen vom beschriebenen Verfahren</li>
+        </ul>
+        <p><strong>Bei Zweifel nicht anfangen.</strong> Sachkundige verantwortliche Person einbeziehen.</p>
+      </article>
+      <details>
+        <summary>Arbeitsmittel und PSA – Kurzüberblick</summary>
+        <div>
+          <p><strong>Variante 1:</strong> Bohrmaschine oder Bohrhammer mit passendem Direktabsaugaufsatz und Entstauber der Staubklasse H mit den zusätzlichen Anforderungen nach TRGS 519 Anlage 7.1.</p>
+          <p><strong>Variante 2:</strong> Ein im DGUV-Verfahren beschriebenes staubarmes Bohrsystem. Je nach System sind die dort genannten Absaugdüsen, Hohlbohrer und mindestens M-klassifizierten Entstauber beziehungsweise Filter zu verwenden; zur Bereichsreinigung ist ebenfalls mindestens Staubklasse M vorgesehen.</p>
+          <p>Das Verfahren verlangt unter anderem passende Bohrer bis 32 mm, Absperrung und Kennzeichnung, einen gekennzeichneten staubdichten Abfallbehälter sowie Atemschutz mindestens FFP2 oder Halbmaske mit P2-Filter für Expositionsspitzen. Vollständige Anforderungen im Original prüfen.</p>
+        </div>
+      </details>
+      <a class="link-button" href="https://www.dguv.de/medien/ifa/de/pra/asbest/bt_30.pdf" target="_blank" rel="noopener">Offizielles DGUV-BT-30-Original öffnen</a>
+    </section>
+
+    <section class="page" id="page-check" aria-labelledby="title-check" hidden>
+      <p class="eyebrow">Vor Arbeitsbeginn</p>
+      <h1 id="title-check">Baustellen-Check</h1>
+      <p class="lead" id="check-date"></p>
+      <article class="card">
+        <h2>Mit den betrieblichen Unterlagen abgleichen</h2>
+        <p class="small">Häkchen werden – sofern der Browser Dateispeicherung zulässt – nur in diesem Browser und für den heutigen Tag gespeichert. Nichts wird automatisch abgehakt.</p>
+        <div class="progress-line"><span id="check-count">0 von 10 geprüft</span><span id="check-percent">0 %</span></div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+        <p class="status-message" id="storage-status" role="status" aria-live="polite">Speicher wird geprüft …</p>
+        <div id="checks">
+          <section class="check-group" aria-labelledby="check-start-title">
+            <h3 id="check-start-title">1. Vor Arbeitsbeginn</h3>
+            <label class="check-row"><input type="checkbox" data-check="responsible"><span>Sachkundige verantwortliche Person benannt; sachkundige und weisungsbefugte Aufsicht organisiert.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="notification"><span>Unternehmensbezogene Anzeige spätestens sieben Tage vor Beginn an Behörde und Unfallversicherungsträger geprüft und erledigt.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="assessment"><span>Gefährdungsbeurteilung und Arbeitsplan liegen vor.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="instruction"><span>Schriftliche Betriebsanweisung vorhanden und Beschäftigte unterwiesen.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="training"><span>Alle Beschäftigten sind in genau dieses Verfahren eingewiesen.</span></label>
+          </section>
+          <section class="check-group" aria-labelledby="check-equipment-title">
+            <h3 id="check-equipment-title">2. Bereich, Geräte und Schutz</h3>
+            <label class="check-row"><input type="checkbox" data-check="area"><span>Arbeitsbereich abgegrenzt, gekennzeichnet und geräumt.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="cover"><span>Schwer zu reinigende Flächen bei Bedarf staubdicht abgeklebt.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="equipment"><span>Geräte, Werkzeuge, Material und Baustrom passend zur gewählten Verfahrensvariante bereit.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="ppe"><span>PSA angelegt; Atemschutz für Expositionsspitzen griffbereit.</span></label>
+            <label class="check-row"><input type="checkbox" data-check="waste"><span>Gekennzeichneter, staubdicht verschließbarer Abfallbehälter bereit.</span></label>
+          </section>
+        </div>
+        <aside class="check-guidance" aria-label="Hinweise bei Störung und zum Arbeitsende">
+          <strong>3. Bei Störung oder Arbeitsende</strong>
+          <p><strong>Bei Störung:</strong> Arbeit unterbrechen und die sachkundige verantwortliche Person einbeziehen. Nicht improvisieren.</p>
+          <p><strong>Zum Arbeitsende:</strong> Reinigung, Verschließen der Anschlüsse und Abfallbehandlung nach der gewählten BT-30-Variante und den Herstellerangaben durchführen.</p>
+        </aside>
+        <div class="actions">
+          <button class="button teal" type="button" id="check-result-button">Offene Punkte anzeigen</button>
+          <button class="button secondary" type="button" id="reset-checks">Tagesstand zurücksetzen</button>
+        </div>
+        <div class="status-message" id="check-result" role="status" aria-live="polite" hidden></div>
+      </article>
+      <div class="notice">Die Checkliste ist eine Gedächtnisstütze, keine Freigabe. Vollständiges Verfahren und betriebliche Unterlagen bleiben maßgeblich.</div>
+    </section>
+
+    <section class="page" id="page-fragen" aria-labelledby="title-fragen" hidden>
+      <p class="eyebrow">Ablauf und Hilfe</p>
+      <h1 id="title-fragen">Frage offen?</h1>
+      <p class="lead">Kurze Orientierung. Im Zweifel Arbeit unterbrechen und das Originalverfahren heranziehen.</p>
+      <article class="card">
+        <h2>Eigene Frage eingeben</h2>
+        <p class="small">Die Offline-Suche erkennt auch viele geläufige Formulierungen und durchsucht eingebettete Abschnitte der DGUV-BT-30-Beschreibung. Sie zeigt passende Fundstellen; kein KI-Chat, nicht jede Frage findet einen Treffer.</p>
+        <form class="question-form" id="question-form">
+          <label class="sr-only" for="question-input">Deine Frage zum BT-30-Verfahren</label>
+          <input id="question-input" type="search" autocomplete="off" placeholder="z. B. Saugt der Sauger nicht mehr – was tun?" required>
+          <button class="button teal" type="submit">Im Verfahren suchen</button>
+        </form>
+        <div class="sample-questions" aria-label="Beispiel-Fragen">
+          <p class="small">Oder eine Beispiel-Frage antippen:</p>
+          <div class="actions">
+            <button class="button secondary" type="button" data-question="Wie viele Löcher darf ich bohren?">Wie viele Löcher darf ich bohren?</button>
+            <button class="button secondary" type="button" data-question="Geht ein 40er Loch?">Geht ein 40er Loch?</button>
+            <button class="button secondary" type="button" data-question="Was tun, wenn der Sauger nicht mehr zieht?">Was tun, wenn der Sauger nicht mehr zieht?</button>
+          </div>
+        </div>
+        <article class="status-message question-result" id="question-result" role="status" aria-live="polite" hidden>
+          <strong id="question-answer-title"></strong>
+          <p id="question-answer-text"></p>
+          <div id="question-passages"></div>
+          <a class="source-link" id="question-source" href="https://www.dguv.de/medien/ifa/de/pra/asbest/bt_30.pdf" target="_blank" rel="noopener">DGUV BT 30 – Originalverfahren</a>
+        </article>
+      </article>
+      <details>
+        <summary>Was sind die wichtigsten Vorbereitungsschritte?</summary>
+        <div>
+          <ol>
+            <li>Arbeitsbereich absperren, nach TRGS 519 kennzeichnen und freiräumen.</li>
+            <li>Bei Bedarf schwer zu reinigende Oberflächen staubdicht abkleben.</li>
+            <li>Bohrpunkte markieren, PSA anlegen und Atemschutz für Expositionsspitzen bereithalten.</li>
+            <li>Entstauber gemäß Herstellerangaben vorbereiten; Staubbeutel, Filter und Schlauch prüfen.</li>
+            <li>Passenden Absaugaufsatz oder Hohlbohrer anschließen. Entstauber mindestens fünf Sekunden vor der ersten Bohrung einschalten.</li>
+          </ol>
+          <p>Während des Bohrens muss der Absaugaufsatz beziehungsweise Absaugkopf vollständig auf der Wand- oder Deckenfläche anliegen. Die vollständige Ausführung ist im offiziellen Verfahren beschrieben.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Was gehört zur abschließenden Reinigung?</summary>
+        <div>
+          <p>Das DGUV-Verfahren beschreibt unter anderem das Reinigen des Bohrers, das Absaugen des Bohrlochs (entfällt beim Hohlbohrer), der darunterliegenden waagerechten Flächen und Wandflächen sowie von Maschinen, Werkzeugen und Entstaubergehäuse. Anschlüsse und Schlauch sind anschließend zu verschließen; Abfälle gekennzeichnet zu verpacken.</p>
+          <p>Einzelheiten der gewählten Verfahrensvariante und der Gerätehersteller beachten.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Was tun bei Störung oder notwendiger Abweichung?</summary>
+        <div>
+          <p><strong>Arbeit unterbrechen.</strong> Keine improvisierte Fortsetzung und keine eigenmächtige Abweichung. Die anwesende sachkundige verantwortliche Person bestimmt das weitere Vorgehen unter Berücksichtigung der TRGS 519. Vorgesetzten informieren und Bereich sichern.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Was ist beim Staubbehälterwechsel zu beachten?</summary>
+        <div>
+          <p>Das offizielle Verfahren unterscheidet Entstauber und direkt angeschlossene Staubabsaugvorrichtung. Atemschutz und die Schritte des DGUV-Originals sowie die Herstellerangaben beachten; Behälter/Beutel staubarm entnehmen, verschließen und als asbesthaltigen Abfall entsorgen. Nicht allein nach dieser Kurzfassung arbeiten.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Wohin mit asbesthaltigen Abfällen?</summary>
+        <div><p>Asbesthaltige und asbestkontaminierte Abfälle gelten als gefährlich und sind nach TRGS 519 Nr. 18 sowie den landesspezifischen Regelungen zu entsorgen.</p></div>
+      </details>
+      <div class="notice stop-notice"><strong>Unsicher oder Abweichung?</strong> Nicht weiterarbeiten. Sachkundige verantwortliche Person und Vorgesetzten einbeziehen.</div>
+      <h2>Offizielle Quellen</h2>
+      <a class="source-link" href="https://www.dguv.de/medien/ifa/de/pra/asbest/bt_30.pdf" target="_blank" rel="noopener">DGUV BT 30 – Originalverfahren (PDF, Stand 09/2025)</a>
+      <a class="source-link" href="https://www.dguv.de/ifa/praxishilfen/praxishilfen-gefahrstoffe/asbestsanierung/alle-verfahren/index.jsp" target="_blank" rel="noopener">DGUV IFA – Übersicht der Asbest-Verfahren</a>
+      <a class="source-link" href="https://www.baua.de/DE/Angebote/Regelwerk/TRGS/TRGS-519" target="_blank" rel="noopener">BAuA – TRGS 519 und aktuelle Downloads</a>
+      <p class="small">Diese Links benötigen Internet. Die Kurzinhalte dieser Datei sind lokal eingebettet.</p>
+    </section>
+
+    <section class="page" id="page-info" aria-labelledby="title-info" hidden>
+      <p class="eyebrow">Informationen</p>
+      <h1 id="title-info">Info</h1>
+      <article class="card">
+        <h2>Über diese Datei</h2>
+        <p><strong>BT 30 Baustellenhilfe</strong></p>
+        <p>Offline-Ausgabe 1.4.0</p>
+        <p>Ersteller: Bülent Gülsen</p>
+      </article>
+      <article class="card">
+        <h2>Sachgemäße Verwendung</h2>
+        <p>Diese Datei ist eine ergänzende Kurzhilfe für sachkundige und verfahrensbezogen eingewiesene Personen. Sie ersetzt weder die Gefährdungsbeurteilung noch Arbeitsplan, Betriebsanweisung, Unterweisung oder das vollständige DGUV-Verfahren. Sie erteilt keine Arbeitsfreigabe.</p>
+        <p>Die DGUV-Fassung BT 30, Stand 09/2025, nennt als Ende der Anerkennung den 31.08.2031. Vor dem Einsatz den aktuellen Status und die vollständigen Anforderungen prüfen.</p>
+        <p>Bei Störung, Unsicherheit oder Verfahrensabweichung Arbeit unterbrechen und die sachkundige verantwortliche Person sowie den Vorgesetzten einbeziehen.</p>
+      </article>
+      <article class="card">
+        <h2>Darstellung</h2>
+        <p class="small">Die Datei folgt standardmäßig der Geräteeinstellung. Du kannst die Darstellung hier umschalten.</p>
+        <p id="theme-status" class="small" role="status" aria-live="polite">Darstellung: automatisch</p>
+        <button class="button secondary" type="button" id="theme-toggle">Darstellung umschalten</button>
+      </article>
+      <article class="card">
+        <h2>Offline und Aktualität</h2>
+        <p>App-Inhalte und Checkliste sind in dieser einzelnen Datei enthalten. Die Checkliste wird lokal im Browser gespeichert, wenn dessen Dateispeicher dies unterstützt. Updates werden nicht automatisch installiert; ersetze diese Datei selbst, wenn du eine neue Fassung heruntergeladen hast.</p>
+        <p>Offizielle Links benötigen eine Internetverbindung. Die Online-Quellen können zwischenzeitlich aktualisiert worden sein.</p>
+      </article>
+      <article class="card">
+        <h2>Nach Updates suchen</h2>
+        <p class="small">Die Prüfung startet nur, wenn du den Button antippst. Dabei wird die öffentliche Online-Quelle abgefragt; es gibt keine automatische oder zeitgesteuerte Prüfung.</p>
+        <button class="button teal" type="button" id="check-updates">Jetzt auf Updates prüfen</button>
+        <p class="status-message" id="update-status" role="status" aria-live="polite">Noch nicht geprüft.</p>
+        <a class="source-link" id="update-download" href="#" hidden>Neue Version herunterladen</a>
+        <p class="small">Der Download überschreibt diese Datei nicht automatisch. Speichere die neue Datei und öffne sie selbst.</p>
+      </article>
+      <a class="source-link" href="https://www.dguv.de/medien/ifa/de/pra/asbest/bt_30.pdf" target="_blank" rel="noopener">DGUV BT 30 – offizielles Original</a>
+      <a class="source-link" href="https://www.baua.de/DE/Angebote/Regelwerk/TRGS/TRGS-519" target="_blank" rel="noopener">BAuA – offizielle TRGS-519-Seite</a>
+    </section>
+
+    <footer>BT 30 Baustellenhilfe · Ergänzende Information, keine Arbeitsfreigabe</footer>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <button class="tab" type="button" data-page="start" aria-current="page">Start</button>
+    <button class="tab" type="button" data-page="bt30">BT 30</button>
+    <button class="tab" type="button" data-page="check">Check</button>
+    <button class="tab" type="button" data-page="fragen">Fragen</button>
+    <button class="tab" type="button" data-page="info">Info</button>
+  </nav>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const root = document.documentElement;
+      const pages = [...document.querySelectorAll(".page")];
+      const tabs = [...document.querySelectorAll(".tab")];
+      const checkboxes = [...document.querySelectorAll("#checks input[type=checkbox]")];
+      const checkDate = document.getElementById("check-date");
+      const checkCount = document.getElementById("check-count");
+      const checkPercent = document.getElementById("check-percent");
+      const progressFill = document.getElementById("progress-fill");
+      const storageStatus = document.getElementById("storage-status");
+      const checkResult = document.getElementById("check-result");
+      const themeStatus = document.getElementById("theme-status");
+      const formatter = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+      const appVersion = "1.4.0";
+      const updateManifestUrl = "https://raw.githubusercontent.com/bguelsen-hue/bt30-baustellenhilfe-updates/main/manifest.json";
+      const today = new Date();
+      const dayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const storageKey = `bt30-check-${dayKey}`;
+      let storageWorks = false;
+      let manualTheme = "auto";
+
+      checkDate.textContent = formatter.format(today);
+
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function testStorage() {
+        const testKey = "bt30-storage-test";
+        try {
+          window.localStorage.setItem(testKey, "ok");
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      let currentPage = "start";
+      const initialRoute = window.location.hash.startsWith("#bt30-") ? window.location.hash.slice(6) : "";
+      if (pages.some((page) => page.id === `page-${initialRoute}`)) currentPage = initialRoute;
+
+      function showPage(key, addHistory = true) {
+        if (!pages.some((page) => page.id === `page-${key}`)) return;
+        if (addHistory && key !== currentPage) window.location.hash = `#bt30-${key}`;
+        currentPage = key;
+        document.getElementById("header-home").hidden = key === "start";
+        pages.forEach((page) => {
+          const selected = page.id === `page-${key}`;
+          page.classList.toggle("active", selected);
+          page.hidden = !selected;
+        });
+        tabs.forEach((tab) => {
+          if (tab.dataset.page === key) tab.setAttribute("aria-current", "page");
+          else tab.removeAttribute("aria-current");
+        });
+        window.scrollTo(0, 0);
+      }
+
+      window.addEventListener("hashchange", () => {
+        const route = window.location.hash.startsWith("#bt30-") ? window.location.hash.slice(6) : "start";
+        showPage(route, false);
+      });
+      showPage(currentPage, false);
+
+      document.querySelectorAll("[data-page]").forEach((control) => {
+        control.addEventListener("click", () => showPage(control.dataset.page));
+      });
+      document.querySelectorAll("[data-go]").forEach((control) => {
+        control.addEventListener("click", () => showPage(control.dataset.go));
+      });
+      document.getElementById("header-home").addEventListener("click", () => showPage("start"));
+
+      const questionForm = document.getElementById("question-form");
+      const questionInput = document.getElementById("question-input");
+      const questionResult = document.getElementById("question-result");
+      const questionAnswerTitle = document.getElementById("question-answer-title");
+      const questionAnswerText = document.getElementById("question-answer-text");
+      const questionPassages = document.getElementById("question-passages");
+      const questionSource = document.getElementById("question-source");
+      const officialBt30 = "https://www.dguv.de/medien/ifa/de/pra/asbest/bt_30.pdf";
+      document.querySelectorAll("[data-question]").forEach((button) => {
+        button.addEventListener("click", () => {
+          questionInput.value = button.dataset.question;
+          if (typeof questionForm.requestSubmit === "function") questionForm.requestSubmit();
+          else questionForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        });
+      });
+      const procedurePassages = [
+        { section: "1 · Anwendungsbereich", text: "Erstellen von Bohrlöchern bis 32 mm Durchmesser an Wänden und Decken mit asbesthaltiger Bekleidung, Putzen, Spachtelmassen, Fliesenklebern (PSF) oder anderen bauchemischen Produkten mit vergleichbaren Asbestgehalten." },
+        { section: "1 · Anwendungsbereich", text: "Das Verfahren ist geeignet für das Bohren in mineralischen Untergrund (Mauerwerk, Beton), asbestfreie Leichtbauplatten sowie asbestfreie Fliesen auf asbesthaltigen PSF auf mineralischem Untergrund oder asbestfreien Leichtbauplatten." },
+        { section: "1 · Nicht geeignet", text: "Das Verfahren ist nicht geeignet für Bohren in asbesthaltigen Leichtbauplatten (z. B. Promabest) oder Bauteilen aus Asbestzement. Ein Durchbohren von Wänden oder Decken ist mit diesem Verfahren nicht möglich." },
+        { section: "1 · Verfahrensvarianten", text: "Das Verfahren kann in zwei Varianten durchgeführt werden und es ist durchgehend eine der Varianten anzuwenden." },
+        { section: "2 · Organisatorische Maßnahmen", text: "Benennung einer sachkundigen verantwortlichen Person nach TRGS 519 Nr. 5.1. Beaufsichtigung der Arbeiten durch eine sachkundige und weisungsbefugte Person nach TRGS 519 Nr. 5.2." },
+        { section: "2 · Anzeige", text: "Unternehmensbezogene Anzeige spätestens sieben Tage vor Beginn der Arbeiten an die zuständige Behörde und den Träger der gesetzlichen Unfallversicherung. Die Anzeige ist am Sitz des Unternehmens einzureichen." },
+        { section: "2 · Arbeitsunterlagen", text: "Erstellen einer Gefährdungsbeurteilung und eines Arbeitsplans nach TRGS 519 Nr. 4. Erstellen einer schriftlichen Betriebsanweisung sowie Unterweisung der Beschäftigten. Arbeitsausführung durch in das Arbeitsverfahren eingewiesenes Fachpersonal." },
+        { section: "3 · Geräte, Variante 1", text: "Bohrmaschine oder Bohrhammer; Entstauber der Staubklasse H mit zusätzlichen Anforderungen nach TRGS 519 Anlage 7.1, einschließlich Saugleitungen und Düsen." },
+        { section: "3 · Geräte, Variante 2", text: "Staubarmes Bearbeitungssystem der Positivliste Bohrhämmer der BG BAU, bestehend aus Bohrhammer und Absaugsystem mit passender Bohrstaubdüse und Entstauber mindestens der Staubklasse M, oder Hohlbohrer mit Entstauber mindestens der Staubklasse M, oder direkt angeschlossene Staubabsaugvorrichtung mit Filter mindestens der Filterklasse M. Zur Reinigung des Arbeitsbereiches ist ergänzend ein Entstauber mindestens der Staubklasse M vorgesehen." },
+        { section: "3 · Materialien", text: "Bohrer mit maximal 32 mm Durchmesser, alternativ Hohlbohrer; Absaugaufsatz passend zum Bohrdurchmesser; Arbeitsplatzabsperrung und Schilder mit Zutrittsverbotskennzeichnung; gekennzeichneter Abfallbehälter zur staubdichten Verpackung der asbesthaltigen Abfälle." },
+        { section: "3 · Persönliche Schutzausrüstung", text: "Atemschutz mindestens partikelfiltrierende Halbmaske FFP2 oder Halbmaske mit P2-Filter, für Expositionsspitzen vorzuhalten; Arbeitshandschuhe, Sicherheitsschuhe und Gehörschutz." },
+        { section: "4 · Arbeitsvorbereitung", text: "Arbeitsbereich absperren und mit Warnschildern gemäß TRGS 519 kennzeichnen. Zu bearbeitende Bereiche frei räumen. Schwer zu reinigende Bauteiloberflächen im Arbeitsbereich mit Folie staubdicht abkleben. Bohrlöcher anzeichnen." },
+        { section: "4 · Geräteprüfung", text: "Entstauber nach Herstellervorgaben vorbereiten. Staubbeutel und Filter auf beschädigungsfreien Zustand und richtigen Einbau prüfen. Schlauchdurchmesser nach Vorgaben des Systems auswählen und am Entstauber einstellen. Absaugaufsatz oder Hohlbohrer an den Entstauber anschließen." },
+        { section: "4 · Vorlauf", text: "Entstauber einschalten und mindestens 5 Sekunden vor der ersten Bohrung laufen lassen." },
+        { section: "4 · Bohren mit Absaugaufsatz", text: "Absaugaufsatz auf Wand beziehungsweise Decke aufsetzen. Der Aufsatz muss während des Bohrens vollständig auf der Wand- beziehungsweise Deckenfläche anliegen. Bohrer durch die Öffnung des Absaugaufsatzes führen und Bohrung durchführen." },
+        { section: "4 · Bohren mit Staubabsaugvorrichtung", text: "Bohrhammer auf Wand beziehungsweise Decke aufsetzen. Der Absaugkopf der Staubabsaugvorrichtung muss während des Bohrens vollständig auf der Wand- beziehungsweise Deckenfläche anliegen. Bohrung durchführen." },
+        { section: "4 · Reinigung während der Arbeit", text: "Bohrer oder Hohlbohrer beim Herausziehen mit Öltuch beziehungsweise feuchtem Einwegreinigungstuch reinigen oder in Eimer mit entspanntem Wasser eintauchen und abtropfen lassen. Bohrloch mit dem Entstauber aussaugen; dies entfällt beim Hohlbohrer. Alle darunter liegenden waagerechten Oberflächen und Wandflächen absaugen." },
+        { section: "4 · Abschließende Tätigkeiten", text: "Eingesetzte Maschinen und Werkzeuge sowie Gehäuse des Entstaubers absaugen. Entstauber ausschalten, Anschlussstopfen und Saugschlauch verschließen. Absaugaufsatz reinigen; Absaugaufsätze mit Bürstenkranz sind nass zu reinigen. Abfälle in gekennzeichneten Abfallbehälter verpacken." },
+        { section: "4 · Staubbehälterwechsel am Entstauber", text: "Atemschutz anlegen, Staubbeutel staubarm nach Vorgaben des Herstellers entnehmen und als asbesthaltigen Abfall entsorgen, Atemschutz ablegen." },
+        { section: "4 · Staubbehälterwechsel an der Staubabsaugvorrichtung", text: "Neuen Staubbehälter bereitstellen, Bohrhammer waagerecht halten und ca. zehn Sekunden laufen lassen, Bohrhammer ausschalten, Staubbehälter aus der Staubabsaugung ziehen, verschließen und als asbesthaltigen Abfall entsorgen; neuen Staubbehälter einsetzen." },
+        { section: "5 · Abfallbeseitigung", text: "Asbesthaltige und asbestkontaminierte Abfälle sind als gefährlich eingestuft und unter Beachtung der TRGS 519 Nr. 18 gemäß den länderspezifischen Regelungen zu entsorgen." },
+        { section: "6 · Verhalten bei Störungen", text: "Muss während der Arbeit aufgrund einer Störung von diesem Verfahren abgewichen werden, ist die Arbeit zu unterbrechen. Die anwesende sachkundige verantwortliche Person bestimmt die weitere Vorgehensweise unter Berücksichtigung der TRGS 519." },
+        { section: "7 · Befristung der Anerkennung", text: "Die Anerkennung dieses Verfahrens endet am 31.08.2031." }
+      ];
+
+      function normalizeQuestion(value) {
+        return value.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+
+      questionForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const normalizedQuery = normalizeQuestion(questionInput.value.trim());
+        const stopWords = ["kann", "darf", "ich", "hier", "wie", "was", "wo", "wann", "warum", "bitte", "der", "die", "das", "den", "dem", "ein", "eine", "einer", "einem", "und", "oder", "ist", "sind", "im", "in", "am", "an", "auf", "mit", "ohne", "zum", "zur", "von", "beim", "muss", "soll", "kannst", "darfst", "geht", "nicht", "denn", "mal", "eigentlich", "auch", "man", "machen", "mache", "mach", "tun", "raus", "staub", "nehmen", "verwenden", "benutzen", "nutzen", "brauche", "brauch"];
+        const queryForTokens = normalizedQuery.replace(/(\d{1,3})(?:\s*(?:mm|millimeter(?:n)?|er))\b/g, "$1");
+        const terms = [...new Set(queryForTokens.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter((term) => (term.length > 2 || /^\d{2,3}$/.test(term)) && !stopWords.includes(term)))];
+        if (!terms.length) return;
+        const synonyms = {
+          loch: ["bohrloch", "bohrlocher", "bohrung", "bohrungen"],
+          locher: ["bohrloch", "bohrlocher", "bohrung", "bohrungen"],
+          bohren: ["bohrung", "bohrungen", "bohrloch", "bohrlocher"],
+          bohrung: ["bohren", "bohrloch", "bohrlocher"],
+          mehrere: ["viele", "anzahl", "bohrungen"],
+          anzahl: ["mehrere", "viele", "bohrungen"],
+          sauger: ["entstauber", "absaugung", "staubabsaugvorrichtung", "absaugaufsatz", "absaugkopf"],
+          absaugung: ["entstauber", "absaugaufsatz", "absaugkopf", "staubabsaugvorrichtung"],
+          staubsauger: ["entstauber", "absaugung", "staubabsaugvorrichtung"],
+          industriesauger: ["entstauber", "absaugung", "staubabsaugvorrichtung"],
+          sauggerat: ["entstauber", "absaugung", "staubabsaugvorrichtung"],
+          staubsack: ["staubbeutel", "staubbehaelter", "staubbehaelterwechsel"],
+          sack: ["staubbeutel", "staubbehaelter", "staubbehaelterwechsel"],
+          tuete: ["staubbeutel", "staubbehaelter", "staubbehaelterwechsel"],
+          wechseln: ["staubbeutel", "staubbehaelterwechsel", "staubbeutelwechsel"],
+          staubbeutel: ["staubbeutelwechsel", "staubbehaelterwechsel", "beutelwechsel"],
+          bohrstaub: ["bohrloch", "reinigung", "absaugen", "aussaugen", "entstauber"],
+          bohrmehl: ["bohrloch", "reinigung", "absaugen", "aussaugen", "entstauber"],
+          filter: ["staubklasse", "filterklasse", "staubbeutel", "entstauber"],
+          maske: ["atemschutz", "ffp2", "p2"],
+          mundschutz: ["atemschutz", "ffp2", "p2", "maske"],
+          staubmaske: ["atemschutz", "ffp2", "p2", "maske"],
+          atemmaske: ["atemschutz", "ffp2", "p2", "maske"],
+          ffp2: ["atemschutz", "maske", "p2"],
+          p2: ["atemschutz", "maske", "ffp2"],
+          reinigen: ["reinigung", "absaugen", "sauber", "saubermachen"],
+          aufsaugen: ["absaugen", "aussaugen", "entstauber", "reinigung"],
+          absaughaube: ["absaugaufsatz", "absaugkopf", "absaugduese"],
+          saugkopf: ["absaugkopf", "absaugaufsatz", "staubabsaugvorrichtung"],
+          duese: ["absaugduese", "absaugaufsatz", "absaugkopf"],
+          sperrbereich: ["arbeitsbereich", "absperren", "kennzeichnen", "warnschilder"],
+          absperrband: ["arbeitsbereich", "absperren", "kennzeichnen", "warnschilder"],
+          zutritt: ["zutrittsverbot", "kennzeichnen", "warnschilder"],
+          kaputt: ["stoerung", "beschaedigt", "defekt", "verstopft", "ausfall"],
+          defekt: ["stoerung", "beschaedigt", "filter", "schlauch", "verstopft"],
+          vorher: ["vorlauf", "einschalten", "5", "sekunden"],
+          muell: ["abfall", "entsorgen", "abfallbehaelter"],
+          entsorgen: ["abfall", "abfallbehaelter", "gefaehrlich"]
+        };
+        function variantsFor(term) {
+          const variants = [term, ...(synonyms[term] || [])];
+          if (/^(bohrstaub|bohrmehl)/.test(term)) variants.push("bohrloch", "reinigung", "absaugen", "aussaugen", "entstauber");
+          else if (/^(bohr|bohrloch)/.test(term)) variants.push("bohr", "bohrloch", "bohrung", "bohren");
+          if (/^(loch|loech)/.test(term)) variants.push("loch", "bohrloch", "bohrung");
+          if (/^(industrie|saug|entstaub|absaug)/.test(term)) variants.push("entstauber", "absaugung", "absaugaufsatz", "absaugkopf", "staubabsaugvorrichtung");
+          if (/^(sack|tuete|beutel|wechsel)/.test(term)) variants.push("staubbeutel", "staubbehaelter", "staubbehaelterwechsel", "beutelwechsel");
+          if (/^(reinig|sauber|putz|dreck)/.test(term)) variants.push("reinigung", "reinigen", "absaugen");
+          if (/^(stoer|stor|kaputt|defekt|verstopf|beschaedig|ausfall)/.test(term)) variants.push("stoerung", "beschaedigt", "defekt", "filter", "schlauch");
+          if (/^(atem|mund|staubmaske|maske|ffp|p2)/.test(term)) variants.push("atemschutz", "ffp2", "p2", "maske");
+          if (/^(vorlauf|vorher|anschalt|einschalt|laufzeit)/.test(term)) variants.push("einschalten", "5", "sekunden", "vorlauf");
+          if (/^(abfall|muell|entsorg|behaelter|beutel)/.test(term)) variants.push("abfall", "entsorgen", "abfallbehaelter", "staubbeutel");
+          if (/^(sperr|absperr|abgrenz|kennzeich|warnschild)/.test(term)) variants.push("arbeitsbereich", "absperren", "kennzeichnen", "warnschilder");
+          if (/^(haube|duese|saugkopf|aufsatz)/.test(term)) variants.push("absaugaufsatz", "absaugkopf", "absaugduese", "staubabsaugvorrichtung");
+          return [...new Set(variants)];
+        }
+        const requestedDustClasses = new Set();
+        for (const classMatch of normalizedQuery.matchAll(/\b(?:staubklasse|filterklasse|klasse)\s*([hm])\b|\b([hm])\s*[- ]?\s*(?:klasse|sauger|entstauber|filter)\b/g)) {
+          const requestedClass = classMatch[1] || classMatch[2];
+          if (requestedClass) requestedDustClasses.add(requestedClass);
+        }
+        const drillingDustQuestion = /\b(?:bohrstaub|bohrmehl|bohrdreck)\b/.test(normalizedQuery);
+        const ppeQuestion = /\b(?:mundschutz|staubmaske|atemmaske|atemschutz|maske|ffp2|p2)\b/.test(normalizedQuery);
+        const throughQuestion = /(durchbohr|durch\s+(?:die|eine|wand|decke)|komplett\s*durch|ganz\s*durch)/.test(normalizedQuery) && /(wand|decke|bohr)/.test(normalizedQuery);
+        const bagChangeQuestion = /\b(?:staubsack|sack|staubbeutel|beutel|tuete|wechsel\w*)\b/.test(normalizedQuery);
+        const attachmentQuestion = /\b(?:absaughaube|absaugaufsatz|duese|saugkopf|absaugkopf)\b/.test(normalizedQuery);
+        const preparationQuestion = /\b(?:absperrband|sperrbereich|arbeitsbereich|absperren)\b/.test(normalizedQuery);
+        const matches = procedurePassages.map((passage) => {
+          const haystack = normalizeQuestion(`${passage.section} ${passage.text}`);
+          let score = terms.reduce((total, term) => {
+              const variants = variantsFor(term);
+            return total + (variants.some((variant) => haystack.includes(variant)) ? (term.length < 4 ? 1 : 2) : 0);
+          }, 0);
+          if (requestedDustClasses.has("h") && (haystack.includes("staubklasse h") || passage.section.includes("Variante 1"))) score += 5;
+          if (requestedDustClasses.has("m") && (haystack.includes("staubklasse m") || haystack.includes("filterklasse m") || passage.section.includes("Variante 2"))) score += 5;
+          if (drillingDustQuestion && /reinigung waehrend|abschliessende taetigkeiten|abfallbeseitigung/.test(normalizeQuestion(passage.section))) score += 4;
+          const normalizedSection = normalizeQuestion(passage.section);
+          if (ppeQuestion && normalizedSection.includes("persoenliche schutzausruestung")) score += 4;
+          if (throughQuestion && normalizedSection.includes("nicht geeignet")) score += 6;
+          if (bagChangeQuestion && normalizedSection.includes("staubbehaelterwechsel")) score += 5;
+          if (attachmentQuestion && /bohren mit absaugaufsatz|bohren mit staubabsaugvorrichtung/.test(normalizedSection)) score += 4;
+          if (preparationQuestion && normalizedSection.includes("arbeitsvorbereitung")) score += 4;
+          return { passage, score };
+        }).filter((match) => match.score > 0).sort((a, b) => b.score - a.score);
+        const holeCountQuestion = /(wie\s*viel|wieviel|anzahl|mehrere|mehrfach|gesamtzahl|wie\s*viele|wie\s*oft|viele|zig|dutzend|noch\s*mehr|jede\s*menge)/.test(normalizedQuery) && /(loch|loech|bohr)/.test(normalizedQuery);
+        const diameterQuestion = /(durchmesser|millimeter|\bmm\b|groess|gross|dick|\b\d{1,3}\s*(?:mm|millimeter|er)\b)/.test(normalizedQuery) && /(loch|bohr|durchmesser|millimeter|\bmm\b)/.test(normalizedQuery);
+        const requestedDiameter = normalizedQuery.match(/\b(\d{1,3})\s*(?:mm|millimeter|er)\b/);
+        const requestedDiameterValue = requestedDiameter ? Number(requestedDiameter[1]) : null;
+        const troubleQuestion = /(kaputt|defekt|stoer|stor|verstopf|ausfall|saugt.*nicht|sauger.*(?:nicht|nix|nichts|kaputt|defekt)|(?:sauger|absaugung|entstauber).*(?:zieht|saugt|laeuft).*(?:nicht|nix|nichts)|funktioniert\s*nicht|geht\s*nicht|geht\s*nix|klappt\s*nicht|beschaedig)/.test(normalizedQuery);
+        questionPassages.replaceChildren();
+        if (matches.length) {
+          questionAnswerTitle.textContent = "Passende Stellen aus dem BT-30-Verfahren";
+          questionAnswerText.textContent = throughQuestion
+            ? "Das BT-30-Verfahren schließt das Durchbohren von Wänden oder Decken ausdrücklich aus. Dieses Verfahren dafür nicht verwenden. Wenn der Arbeitsumfang unklar ist, sachkundige verantwortliche Person fragen."
+            : holeCountQuestion
+              ? "Die Verfahrensbeschreibung nennt Bohrlöcher bis 32 mm Durchmesser, aber keine pauschale Gesamtzahl. Das ist keine Aussage, dass beliebig viele Löcher zulässig sind. Umfang und Bohrpunkte mit Arbeitsplan und Gefährdungsbeurteilung abgleichen."
+              : diameterQuestion
+              ? (requestedDiameterValue !== null && requestedDiameterValue > 32
+                ? `Du fragst nach ${requestedDiameterValue} mm. BT 30 beschreibt Bohrlöcher nur bis 32 mm; ein größerer Durchmesser ist von diesem Verfahren nicht abgedeckt. Nicht einfach damit fortfahren: sachkundige verantwortliche Person fragen.`
+                : "BT 30 beschreibt Bohrlöcher bis maximal 32 mm Durchmesser. Diese Grenze allein ist keine Freigabe: Untergrund, Verfahren und betriebliche Unterlagen müssen ebenfalls passen.")
+              : troubleQuestion
+                ? "Bei einem defekten, verstopften oder nicht richtig absaugenden Gerät die Arbeit unterbrechen. Nicht improvisieren oder ohne wirksame Absaugung weiterbohren. Sachkundige verantwortliche Person einbeziehen und Herstellerangaben beachten."
+                : "Die Suche hat diese passenden Abschnitte im eingebetteten BT-30-Text gefunden. Sie berücksichtigt auch geläufige Formulierungen und Schreibweisen. Die Auszüge sind Originalinhalte beziehungsweise knapp zusammengefasste Passagen; für die vollständige Ausführung bitte das Original öffnen.";
+          matches.slice(0, 3).forEach(({ passage }) => {
+            const hit = document.createElement("div");
+            hit.className = "procedure-hit";
+            const heading = document.createElement("strong");
+            heading.textContent = passage.section;
+            const excerpt = document.createElement("p");
+            excerpt.textContent = `„${passage.text}“`;
+            hit.append(heading, excerpt);
+            questionPassages.appendChild(hit);
+          });
+          questionResult.dataset.match = "found";
+        } else {
+          questionAnswerTitle.textContent = "Keine passende Stelle im eingebetteten Verfahren gefunden.";
+          questionAnswerText.textContent = "Versuche es mit kürzeren Stichworten, zum Beispiel „Durchmesser“, „Absaugung“, „Atemschutz“, „Reinigung“ oder „Störung“. Wenn die Frage damit offen bleibt, im vollständigen DGUV-Original nachsehen und die sachkundige verantwortliche Person fragen.";
+          questionResult.dataset.match = "not-found";
+        }
+        questionSource.href = officialBt30;
+        questionResult.hidden = false;
+        questionResult.scrollIntoView({ behavior: "auto", block: "center" });
+      });
+
+      function updateChecklist() {
+        const checkedIds = checkboxes.filter((box) => box.checked).map((box) => box.dataset.check);
+        const count = checkedIds.length;
+        const percent = checkboxes.length ? Math.round((count / checkboxes.length) * 100) : 0;
+        checkCount.textContent = `${count} von ${checkboxes.length} geprüft`;
+        checkPercent.textContent = `${percent} %`;
+        progressFill.style.width = `${percent}%`;
+        if (storageWorks && !safeSet(storageKey, JSON.stringify(checkedIds))) {
+          storageWorks = false;
+          storageStatus.textContent = "Der Browser blockiert die Dateispeicherung. Häkchen bleiben möglicherweise nur bis zum Schließen dieser Seite erhalten.";
+        }
+      }
+
+      storageWorks = testStorage();
+      if (storageWorks) {
+        storageStatus.textContent = "Speicherung aktiv: nur in diesem Browser und für heute.";
+        try {
+          const saved = JSON.parse(safeGet(storageKey) || "[]");
+          if (Array.isArray(saved)) {
+            checkboxes.forEach((box) => { box.checked = saved.includes(box.dataset.check); });
+          }
+        } catch (_) {
+          storageStatus.textContent = "Gespeicherter Tagesstand konnte nicht gelesen werden; starte mit einer leeren Checkliste.";
+        }
+      } else {
+        storageStatus.textContent = "Dieser Browser erlaubt hier keine dauerhafte Dateispeicherung. Häkchen bleiben möglicherweise nur bis zum Schließen dieser Seite erhalten.";
+      }
+      checkboxes.forEach((box) => box.addEventListener("change", updateChecklist));
+      updateChecklist();
+
+      document.getElementById("check-result-button").addEventListener("click", () => {
+        const remaining = checkboxes.filter((box) => !box.checked).length;
+        checkResult.hidden = false;
+        checkResult.textContent = remaining === 0
+          ? "Alle Checklistenpunkte sind abgehakt. Das ist keine Arbeitsfreigabe; vollständiges Verfahren und betriebliche Voraussetzungen bleiben maßgeblich."
+          : `STOPP: Noch ${remaining} Punkte offen. Nicht starten, bis alle Voraussetzungen geprüft und erfüllt sind.`;
+      });
+
+      document.getElementById("reset-checks").addEventListener("click", () => {
+        checkboxes.forEach((box) => { box.checked = false; });
+        checkResult.hidden = true;
+        updateChecklist();
+      });
+
+      const savedTheme = safeGet("bt30-theme");
+      if (savedTheme === "light" || savedTheme === "dark") manualTheme = savedTheme;
+
+      function updateTheme() {
+        if (manualTheme === "auto") root.removeAttribute("data-theme");
+        else root.setAttribute("data-theme", manualTheme);
+        themeStatus.textContent = `Darstellung: ${manualTheme === "auto" ? "automatisch" : manualTheme === "dark" ? "dunkel" : "hell"}`;
+      }
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        manualTheme = manualTheme === "auto" ? "dark" : manualTheme === "dark" ? "light" : "auto";
+        safeSet("bt30-theme", manualTheme === "auto" ? "" : manualTheme);
+        if (manualTheme === "auto") {
+          try { window.localStorage.removeItem("bt30-theme"); } catch (_) { /* Ignore blocked storage. */ }
+        }
+        updateTheme();
+      });
+      updateTheme();
+
+      function compareVersions(left, right) {
+        const parse = (version) => {
+          if (typeof version !== "string" || !/^\d+(?:\.\d+){1,3}$/.test(version)) return null;
+          return version.split(".").map(Number);
+        };
+        const a = parse(left);
+        const b = parse(right);
+        if (!a || !b) return null;
+        for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+          const difference = (a[i] || 0) - (b[i] || 0);
+          if (difference !== 0) return difference > 0 ? 1 : -1;
+        }
+        return 0;
+      }
+
+      const updateButton = document.getElementById("check-updates");
+      const updateStatus = document.getElementById("update-status");
+      const updateDownload = document.getElementById("update-download");
+      updateButton.addEventListener("click", async () => {
+        updateButton.disabled = true;
+        updateDownload.hidden = true;
+        updateStatus.textContent = "Suche nach einer neueren Version …";
+        try {
+          const response = await fetch(updateManifestUrl, { cache: "no-store", mode: "cors" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const manifest = await response.json();
+          const comparison = compareVersions(manifest.version, appVersion);
+          if (comparison === null) throw new Error("Versionsangabe ungültig");
+          if (comparison <= 0) {
+            updateStatus.textContent = `Du nutzt Version ${appVersion}; sie ist aktuell.`;
+            return;
+          }
+          const downloadUrl = new URL(manifest.download_url);
+          if (downloadUrl.protocol !== "https:" || downloadUrl.hostname !== "raw.githubusercontent.com" || !downloadUrl.pathname.startsWith("/bguelsen-hue/bt30-baustellenhilfe-updates/main/")) {
+            throw new Error("Downloadquelle ungültig");
+          }
+          updateDownload.href = downloadUrl.href;
+          updateDownload.textContent = `Neue Version ${manifest.version} herunterladen`;
+          updateDownload.hidden = false;
+          updateStatus.textContent = `Eine neuere Version (${manifest.version}) ist verfügbar.`;
+        } catch (_) {
+          updateStatus.textContent = "Update-Prüfung nicht möglich. Prüfe die Internetverbindung und versuche es später erneut.";
+        } finally {
+          updateButton.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
